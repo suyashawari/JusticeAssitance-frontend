@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # 1. The Java Spring Boot Backend
+  backend:
+    build: ./backend/justiceassist
+    container_name: justice_backend
+    restart: always
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=postgres
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      # IMPORTANT: Replace these with your actual keys before deploying
+      - GEMINI_API_KEY=AIzaSyAByHfX8n_OJieP3IvZCC14U_iTAGZeKhM
+      - JWT_SECRET=8b66f8b0a246d65bb4b034af5dce01b313f6d1fedebc3e1f3da2978dee6aabc9
+      - TESSDATA_PREFIX=/usr/share/tessdata
+    volumes:
+      - ./backend/justiceassist/uploads:/app/uploads
+      - ./backend/justiceassist/data:/app/data
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8080/api/test/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # 2. The React Frontend
+  frontend:
+    build: ./frontend/JusticeAssist
+    container_name: justice_frontend
+    restart: always
+    ports:
+      - "80:80"
+    environment:
+      - REACT_APP_API_URL=http://backend:8080
+    depends_on:
+      - backend
+
+  # 3. PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: justice_postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=justiceassist
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 4. Redis (For Caching and Session Management)
+  redis:
+    image: redis:alpine
+    container_name: justice_redis
+    restart: always
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
