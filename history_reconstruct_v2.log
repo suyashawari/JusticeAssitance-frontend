@@ -2,3 +2,4 @@
 [2025-12-15 23:19:35] Committed: Initialize Spring Boot backend structure on 2025-06-26
 [2025-12-15 23:19:35] Committed: Implement User entity and database repository on 2025-07-10
 [2025-12-15 23:19:35] Committed: Setup security configuration and JWT utilities on 2025-07-24
+[2025-12-15 23:19:35] Committed: Implement authentication endpoints (Login/Signup) on 2025-08-07
