@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+ 
+  backend:
+    build: ./backend/justiceassist
+    container_name: justice_backend
+    restart: always
+    environment:
+      - DATABASE_URL=sqlite:///dev.db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - GEMINI_API_KEYS=GEMINI_API_KEYS
+      - OPENAI_API_KEY=OPENAI_KEYS
+      - REACT_APP_API_URL=/
+    volumes:
+      - ./backend/justiceassist/uploads:/app/uploads
+      - ./backend/justiceassist/instance:/app/instance
+    depends_on:
+      - redis
+
+  worker:
+    build: ./backend/justiceassist
+    container_name: justice_worker
+    restart: always
+    command: rq worker --worker-class 'rq.worker.SimpleWorker' --url redis://redis:6379/0
+    environment:
+      - DATABASE_URL=sqlite:///dev.db
+      - GEMINI_API_KEYS=your_google_gemini_key_here
+      - OPENAI_API_KEY=your_openai_key_here
+    volumes:
+      - ./backend/justiceassist/uploads:/app/uploads
+      - ./backend/justiceassist/instance:/app/instance
+    depends_on:
+      - redis
+      - backend
+
+  frontend:
+    build: ./frontend/JusticeAssist
+    container_name: justice_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+  redis:
+    image: "redis:alpine"
+    container_name: justice_redis
+    restart: always

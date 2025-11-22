@@ -1,0 +1,30 @@
+# Build artifacts
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Local data
+data/
+uploads/
+instance/
+
+# Environment files
+.env
+*.env.local
+
+# Maven wrapper (download fresh)
+.mvn/wrapper/maven-wrapper.jar
